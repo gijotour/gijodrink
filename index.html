@@ -1719,43 +1719,86 @@ textarea:focus {
     100% { transform: translateY(-110vh) translateX(15px); opacity: 0; }
 }
 
-.croc-img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: min(74vw, 54vh);
-    max-height: calc(100vh - 180px);
-    height: auto;
-    object-fit: contain;
-    aspect-ratio: 460 / 996;
-    transform: translate(-50%, -50%) scale(1);
-    transform-origin: center 22%;
-    filter: drop-shadow(0 0 35px rgba(43, 171, 87, 0.55));
+.croc-svg {
+    position: relative;
     z-index: 1;
-    transition: transform 0.15s cubic-bezier(.6,0,1,.4);
+    display: block;
+    /* 폭과 높이 가운데 먼저 닿는 쪽에 맞춘다. 그림과 이빨이 한 SVG 안에 있어 어긋나지 않는다. */
+    width: min(100%, calc((100vh - 250px) * 400 / 540));
+    width: min(100%, calc((100dvh - 250px) * 400 / 540));
+    min-width: 240px;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
     user-select: none;
-    -webkit-user-drag: none;
-    pointer-events: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
 
-.croc-wrapper.idle-anim .croc-img {
-    animation: croc-idle 2.6s ease-in-out infinite;
+.croc-svg .croc-part {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.croc-wrapper.idle-anim .croc-svg .croc-head {
+    animation: croc-idle 3.2s ease-in-out infinite;
 }
 
 @keyframes croc-idle {
-    0%, 100% { transform: translate(-50%, -50%) scale(1); }
-    50% { transform: translate(-50%, -50%) scale(0.97); }
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(0.985); }
 }
 
-.croc-wrapper.biting .croc-img {
-    animation: croc-bite 0.45s cubic-bezier(.6,0,1,.4) forwards;
+/* 눈 깜빡임 — 눈꺼풀이 위에서 내려왔다 올라간다 */
+.croc-svg .croc-lid {
+    transform-box: fill-box;
+    transform-origin: center top;
+    transform: scaleY(0.12);
+    animation: croc-blink 4.6s ease-in-out infinite;
+}
+
+@keyframes croc-blink {
+    0%, 92%, 100% { transform: scaleY(0.12); }
+    95%, 97% { transform: scaleY(1); }
+}
+
+.croc-svg .croc-pupil {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.15s ease;
+}
+
+/* 물었을 때: 입이 닫히고 머리가 덮쳐 온다 */
+.croc-svg .croc-mouth {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.16s cubic-bezier(.6, 0, 1, .4);
+}
+
+.croc-wrapper.biting .croc-svg .croc-mouth {
+    transform: scaleY(0.16);
+}
+
+.croc-wrapper.biting .croc-svg .croc-head {
+    animation: croc-bite 0.45s cubic-bezier(.6, 0, 1, .4) forwards;
+}
+
+.croc-wrapper.biting .croc-svg .croc-lid {
+    animation: none;
+    transform: scaleY(0.5);
+}
+
+.croc-wrapper.biting .croc-svg .croc-pupil {
+    transform: scaleX(0.45);
 }
 
 @keyframes croc-bite {
-    0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
-    25% { transform: translate(-50%, -50%) scale(0.7, 0.55) rotate(-2deg); }
-    50% { transform: translate(-50%, -50%) scale(0.82, 0.6) rotate(2deg); }
-    100% { transform: translate(-50%, -50%) scale(0.78, 0.58) rotate(0deg); }
+    0% { transform: scale(1) rotate(0deg); }
+    30% { transform: scale(1.1) rotate(-3deg); }
+    60% { transform: scale(1.06) rotate(3deg); }
+    100% { transform: scale(1.08) rotate(0deg); }
 }
 
 .croc-shuffle-btn {
@@ -1859,131 +1902,83 @@ textarea:focus {
     50% { opacity: 1; }
 }
 
-.croc-container {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: min(78vw, 65vh);
-    height: auto;
-    aspect-ratio: 460 / 996;
-    transform: translate(-50%, -50%);
-    z-index: 5;
-    pointer-events: none;
-}
-
-.croc-tooth-grid {
-    position: absolute;
-    inset: 0;
-}
-
+/* 이빨 한 개 = <g class="croc-tooth">. 바깥 g 가 자리와 방향을 잡고, 안쪽 .croc-tooth-body 가 눌린다. */
 .croc-tooth {
-    position: absolute;
-    width: 13%;
-    height: 7%;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
     cursor: pointer;
-    pointer-events: auto;
-    background: transparent;
-    transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
 }
 
-.croc-tooth::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    /* 투명했던 이빨에 은은한 형광 초록빛을 추가하여 클릭 가능 영역을 직관적으로 표시 */
-    background: radial-gradient(circle, rgba(0,255,140,0.2) 0%, rgba(0,255,140,0) 80%);
-    box-shadow: inset 0 0 10px rgba(0,255,140,0.3);
-    transition: background 0.15s ease, box-shadow 0.15s ease;
-    animation: tooth-idle-pulse 2s infinite alternate ease-in-out;
+.croc-tooth .croc-tooth-hit {
+    fill: transparent;
 }
 
-@keyframes tooth-idle-pulse {
-    0% { opacity: 0.3; }
-    100% { opacity: 1; }
-}
-
-.croc-tooth::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    border: 3px solid rgba(0,255,140,0.9);
-    transform: translate(-50%, -50%) scale(1);
+.croc-tooth .croc-tooth-socket {
+    fill: #2a0508;
     opacity: 0;
-    pointer-events: none;
+    transition: opacity 0.18s ease;
 }
 
-.croc-tooth:active {
-    transform: translate(-50%, -50%) scale(0.72);
+.croc-tooth .croc-tooth-body {
+    transform-box: fill-box;
+    transform-origin: 50% 0%;
+    transition: transform 0.16s cubic-bezier(.34, 1.56, .64, 1), opacity 0.16s ease;
 }
 
-.croc-tooth:active::after {
-    background: radial-gradient(circle, rgba(0,255,140,0.6) 0%, rgba(0,255,140,0) 75%);
-    box-shadow: 0 0 22px rgba(0,255,140,0.7), inset 0 0 12px rgba(0,0,0,0.4);
+.croc-tooth .croc-tooth-shape {
+    fill: url(#croc-tooth-fill);
+    stroke: #b9ae97;
+    stroke-width: 1.5;
 }
 
-.croc-tooth.safe-pop {
-    animation: tooth-press-bounce 0.35s cubic-bezier(.34,1.56,.64,1);
+.croc-tooth:active .croc-tooth-body {
+    transform: scale(0.82);
 }
 
-.croc-tooth.safe-pop::after {
-    animation: tooth-safe-pop 0.45s ease;
+.croc-tooth:focus-visible .croc-tooth-shape {
+    stroke: #00f3ff;
+    stroke-width: 4;
 }
 
-.croc-tooth.safe-pop::before {
-    animation: tooth-press-ring 0.45s ease-out;
-}
-
-@keyframes tooth-press-bounce {
-    0% { transform: translate(-50%, -50%) scale(1); }
-    35% { transform: translate(-50%, -50%) scale(0.68); }
-    70% { transform: translate(-50%, -50%) scale(1.15); }
-    100% { transform: translate(-50%, -50%) scale(1); }
-}
-
-@keyframes tooth-press-ring {
-    0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; border-color: rgba(0,255,140,0.95); }
-    100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; border-color: rgba(0,255,140,0); }
-}
-
-@keyframes tooth-safe-pop {
-    0% { background: radial-gradient(circle, rgba(0,255,140,0.8) 0%, rgba(0,255,140,0.15) 70%); box-shadow: 0 0 28px rgba(0,255,140,0.9); }
-    60% { background: radial-gradient(circle, rgba(0,255,140,0.3) 0%, rgba(0,255,140,0) 70%); box-shadow: 0 0 10px rgba(0,255,140,0.3); }
-    100% { background: radial-gradient(circle at 35% 30%, #5a0e10 0%, #2a0405 65%, #1a0202 100%); box-shadow: inset 0 0 10px rgba(0,0,0,0.8); }
-}
-
+/* 눌린 이빨: 잇몸 속으로 쏙 들어간다 */
 .croc-tooth.pressed {
+    cursor: default;
     pointer-events: none;
+}
+
+.croc-tooth.pressed .croc-tooth-body {
+    transform: scale(0.42);
+    opacity: 0.55;
+}
+
+.croc-tooth.pressed .croc-tooth-shape {
+    fill: #c9bfa8;
+    stroke: #7d745f;
+}
+
+.croc-tooth.pressed .croc-tooth-socket {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
 }
 
-.croc-tooth.pressed::after {
-    background: radial-gradient(circle at 35% 30%, #5a0e10 0%, #2a0405 65%, #1a0202 100%);
-    box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 0 0 6px rgba(0,0,0,0.5);
-    animation: none !important;
+/* 걸린 이빨 */
+.croc-tooth.bomb .croc-tooth-shape {
+    fill: #ff2a55;
+    stroke: #ffd0da;
+    stroke-width: 3;
 }
 
-.croc-tooth.bomb {
-    z-index: 10;
+.croc-tooth.bomb .croc-tooth-body {
     animation: tooth-bomb-shake 0.4s ease;
 }
 
-.croc-tooth.bomb::after {
-    background: radial-gradient(circle, rgba(255,0,55,0.9) 0%, rgba(255,0,55,0.3) 70%);
-    box-shadow: 0 0 50px var(--primary-neon), 0 0 90px var(--primary-neon);
+@keyframes tooth-bomb-shake {
+    0%, 100% { transform: scale(1.25) rotate(0deg); }
+    25% { transform: scale(1.25) rotate(-12deg); }
+    75% { transform: scale(1.25) rotate(12deg); }
 }
 
-@keyframes tooth-bomb-shake {
-    0%, 100% { transform: translate(-50%, -50%) scale(1.4) rotate(0deg); }
-    25% { transform: translate(-50%, -50%) scale(1.4) rotate(-10deg); }
-    75% { transform: translate(-50%, -50%) scale(1.4) rotate(10deg); }
+@media (prefers-reduced-motion: reduce) {
+    .croc-wrapper.idle-anim .croc-svg .croc-head,
+    .croc-svg .croc-lid { animation: none; }
 }
 
 /* Finger Roulette — 라디얼 그라디언트 뒤로 대표 아트가 은은히 비칩니다.
@@ -4963,6 +4958,16 @@ body.hot .hot-toggle-btn {
     text-overflow: ellipsis;
 }
 
+/* 영어 설명 줄 — 외국인과 함께 볼 수 있게 한글 아래에 둔다. 길면 두 줄까지 넘긴다. */
+.menu-row-desc-en {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #8fa0b8;
+    white-space: normal;
+}
+
 .menu-row-right {
     flex-shrink: 0;
     display: flex;
@@ -5591,9 +5596,9 @@ body.hot .hot-toggle-btn {
                 <div class="header-controls-row" style="justify-content:center;">
                     <div class="player-setup">
                         <span class="player-label">인원수 · Players:</span>
-                        <button type="button" class="cnt-btn" aria-label="인원 줄이기" onclick="app.changePlayerCount(-1)">−</button>
+                        <button type="button" class="cnt-btn" aria-label="인원 줄이기 · Fewer players" onclick="app.changePlayerCount(-1)">−</button>
                         <span id="player-count-display" class="player-count-val">4</span>
-                        <button type="button" class="cnt-btn" aria-label="인원 늘리기" onclick="app.changePlayerCount(1)">+</button>
+                        <button type="button" class="cnt-btn" aria-label="인원 늘리기 · More players" onclick="app.changePlayerCount(1)">+</button>
                     </div>
                 </div>
             </div>
@@ -5602,6 +5607,7 @@ body.hot .hot-toggle-btn {
                 <span class="ad-banner-text">
                     <span class="ad-banner-title">GIJO Tour</span>
                     <span class="ad-banner-sub">일정표 · 생활영어 · 오프라인 지원</span>
+                    <span class="ad-banner-sub">Itinerary · Phrases · Offline</span>
                 </span>
                 <span class="ad-banner-cta">열기 · Open</span>
             </a>
@@ -5611,9 +5617,10 @@ body.hot .hot-toggle-btn {
                     <span class="menu-row-body">
                         <span class="menu-row-title">미션 룰렛</span>
                         <span class="menu-row-desc">미션을 적고 돌려서 정하기</span>
+                        <span class="menu-row-desc-en">Mission Roulette — write missions, spin to pick one</span>
                     </span>
                     <span class="menu-row-right">
-                        <span class="menu-row-badge">2~10인</span>
+                        <span class="menu-row-badge">👥 2–10</span>
                         <span class="menu-row-arrow" aria-hidden="true">›</span>
                     </span>
                 </button>
@@ -5622,9 +5629,10 @@ body.hot .hot-toggle-btn {
                     <span class="menu-row-body">
                         <span class="menu-row-title">여행자 라이어 게임</span>
                         <span class="menu-row-desc">여행 단어를 보고 대화로 라이어 찾기</span>
+                        <span class="menu-row-desc-en">Traveler Liar Game — find the one who doesn't know the word</span>
                     </span>
                     <span class="menu-row-right">
-                        <span class="menu-row-badge">3~12인</span>
+                        <span class="menu-row-badge">👥 3–12</span>
                         <span class="menu-row-arrow" aria-hidden="true">›</span>
                     </span>
                 </button>
@@ -5633,9 +5641,10 @@ body.hot .hot-toggle-btn {
                     <span class="menu-row-body">
                         <span class="menu-row-title">이마 단어 퀴즈</span>
                         <span class="menu-row-desc">이마에 댄 단어를 설명 듣고 맞히기</span>
+                        <span class="menu-row-desc-en">Forehead Quiz — guess the word on your forehead</span>
                     </span>
                     <span class="menu-row-right">
-                        <span class="menu-row-badge">2인 이상</span>
+                        <span class="menu-row-badge">👥 2+</span>
                         <span class="menu-row-arrow" aria-hidden="true">›</span>
                     </span>
                 </button>
@@ -5644,9 +5653,10 @@ body.hot .hot-toggle-btn {
                     <span class="menu-row-body">
                         <span class="menu-row-title">10초 맞추기</span>
                         <span class="menu-row-desc">가려진 시계를 감으로 멈춰 겨루기</span>
+                        <span class="menu-row-desc-en">10-Second Stop — stop the hidden clock by feel</span>
                     </span>
                     <span class="menu-row-right">
-                        <span class="menu-row-badge">2~12인</span>
+                        <span class="menu-row-badge">👥 2–12</span>
                         <span class="menu-row-arrow" aria-hidden="true">›</span>
                     </span>
                 </button>
@@ -5655,9 +5665,10 @@ body.hot .hot-toggle-btn {
                     <span class="menu-row-body">
                         <span class="menu-row-title">번개 반응 대결</span>
                         <span class="menu-row-desc">신호가 오면 가장 먼저 누르기</span>
+                        <span class="menu-row-desc-en">Reaction Duel — tap first when the signal comes</span>
                     </span>
                     <span class="menu-row-right">
-                        <span class="menu-row-badge">2~4인</span>
+                        <span class="menu-row-badge">👥 2–4</span>
                         <span class="menu-row-arrow" aria-hidden="true">›</span>
                     </span>
                 </button>
@@ -5666,9 +5677,10 @@ body.hot .hot-toggle-btn {
                     <span class="menu-row-body">
                         <span class="menu-row-title">시간 폭탄</span>
                         <span class="menu-row-desc">터지기 전에 옆 사람에게 넘기기</span>
+                        <span class="menu-row-desc-en">Time Bomb — pass it on before it blows</span>
                     </span>
                     <span class="menu-row-right">
-                        <span class="menu-row-badge">2~10인</span>
+                        <span class="menu-row-badge">👥 2–10</span>
                         <span class="menu-row-arrow" aria-hidden="true">›</span>
                     </span>
                 </button>
@@ -5677,9 +5689,10 @@ body.hot .hot-toggle-btn {
                     <span class="menu-row-body">
                         <span class="menu-row-title">카드 뒤집기</span>
                         <span class="menu-row-desc">인원수만큼 깔린 카드를 한 장씩</span>
+                        <span class="menu-row-desc-en">Card Flip — one card each, flip in turn</span>
                     </span>
                     <span class="menu-row-right">
-                        <span class="menu-row-badge">2~10인</span>
+                        <span class="menu-row-badge">👥 2–10</span>
                         <span class="menu-row-arrow" aria-hidden="true">›</span>
                     </span>
                 </button>
@@ -5688,9 +5701,10 @@ body.hot .hot-toggle-btn {
                     <span class="menu-row-body">
                         <span class="menu-row-title">크로커다일 룰렛</span>
                         <span class="menu-row-desc">함정 이빨을 피해 번갈아 누르기</span>
+                        <span class="menu-row-desc-en">Crocodile Roulette — press teeth in turn, avoid the trap</span>
                     </span>
                     <span class="menu-row-right">
-                        <span class="menu-row-badge">2~8인</span>
+                        <span class="menu-row-badge">👥 2–8</span>
                         <span class="menu-row-arrow" aria-hidden="true">›</span>
                     </span>
                 </button>
@@ -5699,9 +5713,10 @@ body.hot .hot-toggle-btn {
                     <span class="menu-row-body">
                         <span class="menu-row-title">터치 룰렛</span>
                         <span class="menu-row-desc">손가락을 올리고 기다리면 당첨자 결정</span>
+                        <span class="menu-row-desc-en">Touch Roulette — everyone holds a finger, one gets picked</span>
                     </span>
                     <span class="menu-row-right">
-                        <span class="menu-row-badge">2~6인</span>
+                        <span class="menu-row-badge">👥 2–6</span>
                         <span class="menu-row-arrow" aria-hidden="true">›</span>
                     </span>
                 </button>
@@ -5710,9 +5725,10 @@ body.hot .hot-toggle-btn {
                     <span class="menu-row-body">
                         <span class="menu-row-title">찰랑찰랑 타이타닉</span>
                         <span class="menu-row-desc">잔이 가라앉지 않게 조금씩 채우기</span>
+                        <span class="menu-row-desc-en">Titanic — pour a little each, don't sink the cup</span>
                     </span>
                     <span class="menu-row-right">
-                        <span class="menu-row-badge">2~8인</span>
+                        <span class="menu-row-badge">👥 2–8</span>
                         <span class="menu-row-arrow" aria-hidden="true">›</span>
                     </span>
                 </button>
@@ -5721,9 +5737,10 @@ body.hot .hot-toggle-btn {
                     <span class="menu-row-body">
                         <span class="menu-row-title">러브 드링크</span>
                         <span class="menu-row-desc">손가락을 올린 사람 중 둘을 연결</span>
+                        <span class="menu-row-desc-en">Love Drink — links two of the fingers on screen</span>
                     </span>
                     <span class="menu-row-right">
-                        <span class="menu-row-badge">2인</span>
+                        <span class="menu-row-badge">👥 2</span>
                         <span class="menu-row-arrow" aria-hidden="true">›</span>
                     </span>
                 </button>
@@ -5739,25 +5756,25 @@ body.hot .hot-toggle-btn {
 
             <div class="roulette-editor-card">
                 <div class="mission-add-bar">
-                    <input type="text" id="mission-new-input" placeholder="벌칙 직접 입력 (예: 원샷! / 노래 1절)" maxlength="30" onkeydown="if(event.key==='Enter'){event.preventDefault(); app.addCustomMission();}">
-                    <button type="button" class="mission-add-btn" onclick="app.addCustomMission()">+ 추가</button>
+                    <input type="text" id="mission-new-input" placeholder="벌칙 · Mission" maxlength="30" onkeydown="if(event.key==='Enter'){event.preventDefault(); app.addCustomMission();}">
+                    <button type="button" class="mission-add-btn" onclick="app.addCustomMission()">+ 추가 · Add</button>
                 </div>
 
                 <div class="editor-header">
-                    <span class="editor-title">현재 벌칙 (<span id="mission-count-badge">0</span>개)</span>
+                    <span class="editor-title">벌칙 · Missions (<span id="mission-count-badge">0</span>)</span>
                     <div class="editor-header-actions">
-                        <button type="button" class="btn-shuffle" onclick="app.shuffleMissions()" title="순서 섞기">🎲 섞기</button>
-                        <button type="button" class="btn-clear-all" onclick="app.clearAllMissions()">전체 비우기</button>
+                        <button type="button" class="btn-shuffle" onclick="app.shuffleMissions()" title="순서 섞기 · Shuffle">🎲 섞기 · Shuffle</button>
+                        <button type="button" class="btn-clear-all" onclick="app.clearAllMissions()">비우기 · Clear</button>
                     </div>
                 </div>
 
                 <div class="mission-tag-list" id="mission-tags-container"></div>
-                <div class="roulette-slice-info" id="roulette-slice-info">최소 2개 이상 입력 후 저장하면 다음에도 유지됩니다.</div>
+                <div class="roulette-slice-info" id="roulette-slice-info">2개 이상 넣고 저장하면 다음에도 남습니다 · Add 2 or more, then save to keep them.</div>
             </div>
 
             <div class="editor-save-actions">
-                <button type="button" class="btn btn-save-only" id="btn-save-custom" onclick="app.saveMyCustomPreset()">💾 벌칙 저장하기</button>
-                <button type="button" class="btn neon-btn start-roulette-btn" onclick="app.confirmRouletteMissions()">🎯 저장하고 룰렛 돌리기</button>
+                <button type="button" class="btn btn-save-only" id="btn-save-custom" onclick="app.saveMyCustomPreset()">💾 저장 · Save</button>
+                <button type="button" class="btn neon-btn start-roulette-btn" onclick="app.confirmRouletteMissions()">🎯 저장하고 돌리기 · Save &amp; Spin</button>
             </div>
         </section>
 
@@ -5768,7 +5785,7 @@ body.hot .hot-toggle-btn {
                 <h2 class="neon-text">미션 룰렛<span class="title-en">Mission Roulette</span></h2>
             </header>
             <div class="roulette-toolbar">
-                <button type="button" class="btn btn-edit-missions" onclick="app.editFromWheel()">✏️ 벌칙 입력·저장</button>
+                <button type="button" class="btn btn-edit-missions" onclick="app.editFromWheel()">✏️ 벌칙 고치기 · Edit missions</button>
             </div>
 
             <div class="roulette-stage">
@@ -5777,28 +5794,28 @@ body.hot .hot-toggle-btn {
                         <div class="roulette-wheel" id="roulette-wheel"></div>
                     </div>
                     <div class="roulette-pointer" id="roulette-pointer"></div>
-                    <button class="roulette-center-hub" id="roulette-center-btn" onclick="event.stopPropagation(); app.spinRoulette()" title="룰렛 돌리기">
+                    <button class="roulette-center-hub" id="roulette-center-btn" onclick="event.stopPropagation(); app.spinRoulette()" title="룰렛 돌리기 · Spin">
                         <span class="roulette-center-hub-text">SPIN</span>
                     </button>
                 </div>
             </div>
 
             <div class="roulette-bottom-bar">
-                <div class="roulette-count-hint" id="roulette-count-hint">벌칙 6개 · 룰렛이나 아래 버튼을 눌러 돌리세요</div>
+                <div class="roulette-count-hint" id="roulette-count-hint">벌칙 6개 · 눌러서 돌리세요 · Tap to spin</div>
                 <button class="btn neon-btn" id="roulette-spin-btn" onclick="app.spinRoulette()">
-                    🎯 룰렛 돌리기
+                    🎯 돌리기 · Spin
                 </button>
             </div>
 
             <!-- Roulette Winner Modal -->
             <div class="roulette-winner-modal" id="roulette-winner-modal" onclick="app.closeRouletteWinner(false)">
                 <div class="roulette-winner-card" onclick="event.stopPropagation()">
-                    <div class="roulette-winner-badge">🎉 당첨 벌칙 🎉</div>
+                    <div class="roulette-winner-badge">🎉 당첨 · Winner 🎉</div>
                     <div class="roulette-winner-title font-black" id="roulette-winner-title">원샷! 🍺</div>
-                    <div class="roulette-winner-sub" id="roulette-winner-sub">피할 수 없는 오늘의 벌칙! 당당하게 수행하세요 🍻</div>
+                    <div class="roulette-winner-sub" id="roulette-winner-sub">피할 수 없는 오늘의 벌칙! · No way out — do it! 🍻</div>
                     <div class="roulette-winner-actions">
-                        <button type="button" class="btn neon-btn" onclick="app.closeRouletteWinner(false)">확인 · 다시 돌리기</button>
-                        <button type="button" class="btn-winner-remove" onclick="app.closeRouletteWinner(true)">이 벌칙 빼고 계속하기</button>
+                        <button type="button" class="btn neon-btn" onclick="app.closeRouletteWinner(false)">확인 · OK</button>
+                        <button type="button" class="btn-winner-remove" onclick="app.closeRouletteWinner(true)">이 벌칙 빼기 · Remove this one</button>
                     </div>
                 </div>
             </div>
@@ -5854,10 +5871,71 @@ body.hot .hot-toggle-btn {
                 <div class="croc-bubbles">
                     <span></span><span></span><span></span><span></span><span></span><span></span>
                 </div>
-                <img class="croc-img" id="croc-img" src="assets/croc_mascot.png" alt="Crocodile Mascot" loading="lazy" alt="Crocodile Roulette">
-                <div class="croc-container">
-                    <div class="croc-tooth-grid" id="croc-grid"></div>
-                </div>
+                <svg class="croc-svg" id="croc-svg" viewBox="0 0 400 540" role="group" aria-label="악어 입 · 이빨을 하나씩 누르세요 · Press the teeth one by one">
+                    <defs>
+                        <linearGradient id="croc-skin" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#58d27a"/>
+                            <stop offset="0.55" stop-color="#2f9e52"/>
+                            <stop offset="1" stop-color="#17642f"/>
+                        </linearGradient>
+                        <radialGradient id="croc-bump" cx="0.4" cy="0.32" r="0.75">
+                            <stop offset="0" stop-color="#7be79a"/>
+                            <stop offset="1" stop-color="#2a9450"/>
+                        </radialGradient>
+                        <linearGradient id="croc-gum" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#f0707e"/>
+                            <stop offset="1" stop-color="#b72a3c"/>
+                        </linearGradient>
+                        <radialGradient id="croc-throat" cx="0.5" cy="0.38" r="0.7">
+                            <stop offset="0" stop-color="#1a0306"/>
+                            <stop offset="0.6" stop-color="#4a0b14"/>
+                            <stop offset="1" stop-color="#7a1622"/>
+                        </radialGradient>
+                        <radialGradient id="croc-tongue" cx="0.5" cy="0.35" r="0.75">
+                            <stop offset="0" stop-color="#ff9aa6"/>
+                            <stop offset="1" stop-color="#e2556a"/>
+                        </radialGradient>
+                        <linearGradient id="croc-tooth-fill" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#ffffff"/>
+                            <stop offset="0.6" stop-color="#f6f0e2"/>
+                            <stop offset="1" stop-color="#d9cfb8"/>
+                        </linearGradient>
+                    </defs>
+                    <g class="croc-head croc-part">
+                        <!-- 눈두덩 -->
+                        <circle cx="118" cy="84" r="62" fill="url(#croc-bump)" stroke="#12512a" stroke-width="5"/>
+                        <circle cx="282" cy="84" r="62" fill="url(#croc-bump)" stroke="#12512a" stroke-width="5"/>
+                        <!-- 얼굴 -->
+                        <rect x="14" y="78" width="372" height="452" rx="160" fill="url(#croc-skin)" stroke="#12512a" stroke-width="6"/>
+                        <!-- 비늘 무늬 -->
+                        <g fill="#1f7a40" opacity="0.55">
+                            <circle cx="46" cy="250" r="9"/><circle cx="38" cy="300" r="11"/><circle cx="42" cy="356" r="9"/><circle cx="58" cy="408" r="8"/>
+                            <circle cx="354" cy="250" r="9"/><circle cx="362" cy="300" r="11"/><circle cx="358" cy="356" r="9"/><circle cx="342" cy="408" r="8"/>
+                        </g>
+                        <!-- 눈 -->
+                        <g>
+                            <circle cx="118" cy="82" r="38" fill="#fffbe6" stroke="#12512a" stroke-width="4"/>
+                            <ellipse class="croc-pupil" cx="118" cy="84" rx="11" ry="27" fill="#111"/>
+                            <circle cx="107" cy="68" r="7" fill="#fff"/>
+                            <path class="croc-lid" d="M78 82a40 40 0 0 1 80 0z" fill="#2f9e52" stroke="#12512a" stroke-width="4"/>
+                            <circle cx="282" cy="82" r="38" fill="#fffbe6" stroke="#12512a" stroke-width="4"/>
+                            <ellipse class="croc-pupil" cx="282" cy="84" rx="11" ry="27" fill="#111"/>
+                            <circle cx="271" cy="68" r="7" fill="#fff"/>
+                            <path class="croc-lid" d="M242 82a40 40 0 0 1 80 0z" fill="#2f9e52" stroke="#12512a" stroke-width="4"/>
+                        </g>
+                        <!-- 콧구멍 -->
+                        <ellipse cx="176" cy="146" rx="9" ry="13" fill="#0f4423" transform="rotate(14 176 146)"/>
+                        <ellipse cx="224" cy="146" rx="9" ry="13" fill="#0f4423" transform="rotate(-14 224 146)"/>
+                        <!-- 입: 잇몸 · 목구멍 · 혀 · 이빨 -->
+                        <g class="croc-mouth">
+                            <rect x="36" y="176" width="328" height="340" rx="142" fill="url(#croc-gum)" stroke="#7d1524" stroke-width="5"/>
+                            <rect x="96" y="236" width="208" height="220" rx="86" fill="url(#croc-throat)"/>
+                            <ellipse cx="200" cy="392" rx="66" ry="52" fill="url(#croc-tongue)"/>
+                            <path d="M200 352v62" stroke="#c9405a" stroke-width="4" stroke-linecap="round" fill="none"/>
+                            <g id="croc-grid"></g>
+                        </g>
+                    </g>
+                </svg>
                 <div class="croc-bite-overlay" id="croc-bite-overlay" onclick="app.initCrocodile()">
                     <div class="croc-bite-flash"></div>
                     <div class="croc-bite-text">
@@ -5960,7 +6038,7 @@ body.hot .hot-toggle-btn {
                     <div class="liar-progress" id="liar-cover-progress">1 / 4</div>
                     <button type="button" class="liar-cover-card" id="liar-cover-btn" onclick="app.liarReveal()">
                         <span class="liar-cover-icon">&#128373;&#65039;</span>
-                        <span class="liar-cover-turn" id="liar-cover-turn">1번 차례</span>
+                        <span class="liar-cover-turn" id="liar-cover-turn">1번 차례 · Player 1</span>
                         <span class="liar-cover-sub" id="liar-cover-sub">폰을 받으면 눌러서 확인<span class="liar-sub-en">Player 1 — Tap to reveal your card</span></span>
                         <span class="liar-cover-hint">옆 사람에게 보이지 않게 확인하세요 · Keep hidden from others</span>
                     </button>
@@ -6072,15 +6150,15 @@ body.hot .hot-toggle-btn {
                     <div class="tensec-section-label">목표 시간 고르기 · Choose Target Time</div>
                     <div class="tensec-target-chips" id="tensec-target-chips">
                         <button type="button" class="tensec-target-chip" data-sec="5" onclick="app.tensecSelectTarget(5)">
-                            <span>5초</span>
+                            <span>5초 · 5s</span>
                             <span class="tensec-target-chip-en">5.00s</span>
                         </button>
                         <button type="button" class="tensec-target-chip tensec-chip-active" data-sec="10" onclick="app.tensecSelectTarget(10)">
-                            <span>10초</span>
+                            <span>10초 · 10s</span>
                             <span class="tensec-target-chip-en">10.00s</span>
                         </button>
                         <button type="button" class="tensec-target-chip" data-sec="15" onclick="app.tensecSelectTarget(15)">
-                            <span>15초</span>
+                            <span>15초 · 15s</span>
                             <span class="tensec-target-chip-en">15.00s</span>
                         </button>
                     </div>
@@ -6103,15 +6181,15 @@ body.hot .hot-toggle-btn {
                         <div class="tensec-turn-result tensec-hidden" id="tensec-turn-result">
                             <div class="tensec-fact-row">
                                 <span class="tensec-fact-label">목표 시간 · Target</span>
-                                <span class="tensec-fact-val" id="tensec-res-target">10.00초</span>
+                                <span class="tensec-fact-val" id="tensec-res-target">10.00s</span>
                             </div>
                             <div class="tensec-fact-row">
                                 <span class="tensec-fact-label">멈춘 시간 · Stopped</span>
-                                <span class="tensec-fact-val" id="tensec-res-time">0.00초</span>
+                                <span class="tensec-fact-val" id="tensec-res-time">0.00s</span>
                             </div>
                             <div class="tensec-fact-row tensec-fact-diff">
                                 <span class="tensec-fact-label">목표와 차이 · Diff</span>
-                                <span class="tensec-fact-val" id="tensec-res-diff">0.00초</span>
+                                <span class="tensec-fact-val" id="tensec-res-diff">0.00s</span>
                             </div>
                         </div>
                     </div>
@@ -6178,15 +6256,15 @@ body.hot .hot-toggle-btn {
                     <div class="forehead-section-label">제한 시간 · Time Limit</div>
                     <div class="forehead-time-chips" id="forehead-time-chips">
                         <button type="button" class="forehead-time-chip" data-sec="45" onclick="app.foreheadSelectTime(45)">
-                            <span>45초</span>
+                            <span>45초 · 45s</span>
                             <span class="forehead-time-chip-en">45s</span>
                         </button>
                         <button type="button" class="forehead-time-chip forehead-chip-active" data-sec="60" onclick="app.foreheadSelectTime(60)">
-                            <span>60초</span>
+                            <span>60초 · 60s</span>
                             <span class="forehead-time-chip-en">60s</span>
                         </button>
                         <button type="button" class="forehead-time-chip" data-sec="90" onclick="app.foreheadSelectTime(90)">
-                            <span>90초</span>
+                            <span>90초 · 90s</span>
                             <span class="forehead-time-chip-en">90s</span>
                         </button>
                     </div>
@@ -6197,7 +6275,7 @@ body.hot .hot-toggle-btn {
 
                 <!-- 2. Countdown Stage -->
                 <div id="forehead-stage-countdown" class="forehead-stage forehead-hidden">
-                    <div class="forehead-meta-pill" id="forehead-countdown-meta">🎲 무작위 · 60초</div>
+                    <div class="forehead-meta-pill" id="forehead-countdown-meta">🎲 무작위 · Random · 60s</div>
                     <div class="forehead-countdown-card">
                         <div class="forehead-countdown-icon">&#128582;</div>
                         <div class="forehead-countdown-num" id="forehead-countdown-num">3</div>
@@ -6224,8 +6302,8 @@ body.hot .hot-toggle-btn {
                         <div class="forehead-word-overlay">
                             <div class="forehead-hud-top">
                                 <div class="forehead-hud-row">
-                                    <span class="forehead-hud-pill" id="forehead-play-topic">🎲 무작위</span>
-                                    <span class="forehead-hud-pill" id="forehead-live-score">정답 0 · 패스 0</span>
+                                    <span class="forehead-hud-pill" id="forehead-play-topic">🎲 무작위 · Random</span>
+                                    <span class="forehead-hud-pill" id="forehead-live-score">⭕ 0 · ❌ 0</span>
                                 </div>
                                 <div class="forehead-timer-display" id="forehead-timer-display">60</div>
                             </div>
@@ -6668,12 +6746,12 @@ const ROULETTE_PRESETS = {
         '🤐 흑역사 사진 공개 (Dark Past Photo)'
     ],
     balance: [
-        '평생 탄산 X vs 평생 라면 X',
-        '10년 친구 vs 3일 사귄 찐사랑',
-        '재입대(2년) vs 1년 폰 압수',
-        '로또 1등 솔로 vs 무일푼 사랑',
-        '과거로 시간여행 vs 미래로 시간여행',
-        '원수와 24시간 vs 무인도 1주일'
+        '평생 탄산 X vs 평생 라면 X (No soda vs no ramen)',
+        '10년 친구 vs 3일 사귄 찐사랑 (Old friend vs new love)',
+        '재입대(2년) vs 1년 폰 압수 (Army again vs no phone)',
+        '로또 1등 솔로 vs 무일푼 사랑 (Rich & single vs poor & loved)',
+        '과거로 시간여행 vs 미래로 시간여행 (Past vs future)',
+        '원수와 24시간 vs 무인도 1주일 (Enemy 24h vs island 1 week)'
     ]
 };
 
@@ -7058,13 +7136,39 @@ const app = {
     crocBombCount: 1,
     crocBombIndexes: new Set(),
     crocIsOver: false,
-    crocToothPositions: [
-        {x: 39.12, y: 24.25}, {x: 60.95, y: 24.25}, {x: 18.85, y: 25.50}, {x: 81.28, y: 25.50},
-        {x: 11.11, y: 31.84}, {x: 88.90, y: 31.84}, {x: 11.86, y: 39.26}, {x: 88.24, y: 39.25},
-        {x: 13.23, y: 47.06}, {x: 86.84, y: 47.07}, {x: 13.61, y: 57.60}, {x: 86.38, y: 57.60},
-        {x: 12.22, y: 65.43}, {x: 87.74, y: 65.43}, {x: 11.54, y: 72.81}, {x: 88.50, y: 72.80},
-        {x: 19.51, y: 78.86}, {x: 80.56, y: 78.86}, {x: 39.14, y: 80.41}, {x: 60.95, y: 80.41}
-    ],
+    /** 이빨 수. 잇몸을 따라 같은 간격으로 놓인다. */
+    CROC_TEETH: 16,
+    /** 잇몸 한가운데를 도는 둥근 네모(SVG 좌표). 이빨 뿌리가 이 선 위에 놓인다. */
+    CROC_RAIL: { cx: 200, cy: 346, hw: 134, hh: 140, r: 112 },
+
+    /** 둥근 네모 둘레에서 위쪽 한가운데부터 시계 방향으로 d 만큼 간 점과, 입 안쪽을 향하는 방향. */
+    crocRailPoint(d) {
+        const { cx, cy, hw, hh, r } = this.CROC_RAIL;
+        const sx = hw - r, sy = hh - r, arc = Math.PI * r / 2;
+        // [길이, (t)=>{x,y,nx,ny}]  — nx,ny 는 안쪽 방향
+        const corner = (ox, oy, from) => (t) => {
+            const a = from + t * Math.PI / 2;
+            return { x: ox + r * Math.cos(a), y: oy + r * Math.sin(a), nx: -Math.cos(a), ny: -Math.sin(a) };
+        };
+        const segs = [
+            [sx, (t) => ({ x: cx + sx * t, y: cy - hh, nx: 0, ny: 1 })],
+            [arc, corner(cx + sx, cy - sy, -Math.PI / 2)],
+            [2 * sy, (t) => ({ x: cx + hw, y: cy - sy + 2 * sy * t, nx: -1, ny: 0 })],
+            [arc, corner(cx + sx, cy + sy, 0)],
+            [2 * sx, (t) => ({ x: cx + sx - 2 * sx * t, y: cy + hh, nx: 0, ny: -1 })],
+            [arc, corner(cx - sx, cy + sy, Math.PI / 2)],
+            [2 * sy, (t) => ({ x: cx - hw, y: cy + sy - 2 * sy * t, nx: 1, ny: 0 })],
+            [arc, corner(cx - sx, cy - sy, Math.PI)],
+            [sx, (t) => ({ x: cx - sx + sx * t, y: cy - hh, nx: 0, ny: 1 })],
+        ];
+        const total = segs.reduce((sum, seg) => sum + seg[0], 0);
+        let rest = ((d % total) + total) % total;
+        for (const [len, at] of segs) {
+            if (rest <= len) return { ...at(len ? rest / len : 0), total };
+            rest -= len;
+        }
+        return { ...segs[0][1](0), total };
+    },
 
     // Finger variables
     fingerTouches: {},
@@ -7267,7 +7371,7 @@ const app = {
 
     saveMyCustomPreset() {
         if (!this.currentMissions || this.currentMissions.length < 2) {
-            alert('최소 2개 이상의 벌칙을 입력해주세요!');
+            alert('벌칙을 2개 이상 넣어 주세요.\nPlease add at least 2 missions.');
             const input = document.getElementById('mission-new-input');
             if (input) input.focus();
             return;
@@ -7279,11 +7383,11 @@ const app = {
 
         const saveBtn = document.getElementById('btn-save-custom');
         if (saveBtn) {
-            saveBtn.textContent = '✅ 저장 완료!';
+            saveBtn.textContent = '✅ 저장 완료 · Saved!';
             saveBtn.classList.add('saved-flash');
             clearTimeout(this._savePresetBtnTimer);
             this._savePresetBtnTimer = setTimeout(() => {
-                saveBtn.textContent = '💾 벌칙 저장하기';
+                saveBtn.textContent = '💾 저장 · Save';
                 saveBtn.classList.remove('saved-flash');
             }, 1500);
         }
@@ -7300,8 +7404,8 @@ const app = {
         if (countBadge) countBadge.textContent = count;
         if (sliceInfo) {
             sliceInfo.textContent = count >= 2
-                ? `총 ${count}개 벌칙 · 추가·삭제 시 자동 저장되며 저장 버튼으로도 확정할 수 있습니다.`
-                : '최소 2개 이상 입력 후 저장하면 다음에도 그대로 유지됩니다.';
+                ? `벌칙 ${count}개 · 넣고 뺄 때마다 저장됩니다 · ${count} missions, saved as you edit.`
+                : '2개 이상 넣고 저장하면 다음에도 남습니다 · Add 2 or more, then save to keep them.';
         }
 
         if (!container) return;
@@ -7309,7 +7413,7 @@ const app = {
         if (count === 0) {
             const empty = document.createElement('div');
             empty.className = 'editor-empty-state';
-            empty.textContent = '등록된 벌칙이 없습니다.\n위 입력창에서 벌칙을 직접 추가해주세요!';
+            empty.textContent = '벌칙이 없습니다. 위 칸에 적어 넣어 주세요.\nNo missions yet. Type one above.';
             container.appendChild(empty);
             return;
         }
@@ -7335,8 +7439,8 @@ const app = {
             const del = document.createElement('button');
             del.type = 'button';
             del.className = 'mission-tag-remove';
-            del.setAttribute('aria-label', `${m} 삭제`);
-            del.title = '삭제';
+            del.setAttribute('aria-label', `${m} 삭제 · Delete`);
+            del.title = '삭제 · Delete';
             del.innerHTML = '&times;';
             del.onclick = () => this.removeMissionTag(idx);
 
@@ -7403,7 +7507,7 @@ const app = {
 
     confirmRouletteMissions() {
         if (!this.currentMissions || this.currentMissions.length < 2) {
-            alert('룰렛을 돌리려면 최소 2개 이상의 벌칙을 입력해주세요!');
+            alert('벌칙을 2개 이상 넣어야 돌릴 수 있어요.\nAdd at least 2 missions to spin.');
             const input = document.getElementById('mission-new-input');
             if (input) input.focus();
             return;
@@ -7528,7 +7632,7 @@ const app = {
         const wheel = document.getElementById('roulette-wheel');
         const hint = document.getElementById('roulette-count-hint');
         if (hint) {
-            hint.textContent = `벌칙 ${options.length}개 · 룰렛이나 아래 버튼을 눌러 돌리세요`;
+            hint.textContent = `벌칙 ${options.length}개 · 눌러서 돌리세요 · Tap to spin`;
         }
         if (!wheel) return;
         const oldLabels = wheel.querySelectorAll('.roulette-slice-label');
@@ -7613,7 +7717,7 @@ const app = {
             const normalizedDegrees = this.rouletteRotation % 360;
             const segmentAngle = 360 / optionsToUse.length;
             const segmentIndex = Math.floor(((360 - normalizedDegrees) % 360) / segmentAngle);
-            const winner = optionsToUse[segmentIndex] || '당첨 벌칙!';
+            const winner = optionsToUse[segmentIndex] || '당첨! · Winner!';
             this.lastRouletteWinner = winner;
 
             soundFX.playTada();
@@ -7637,7 +7741,7 @@ const app = {
         if (!modal) return;
         if (title) title.textContent = winner;
         if (sub) {
-            sub.textContent = '피할 수 없는 오늘의 벌칙! 당당하게 수행하세요 🍻';
+            sub.textContent = '피할 수 없는 오늘의 벌칙! · No way out — do it! 🍻';
         }
         modal.classList.add('show');
     },
@@ -7648,7 +7752,7 @@ const app = {
 
         if (removeThisPenalty && this.lastRouletteWinner) {
             if (this.currentMissionRouletteOptions.length <= 2) {
-                alert('룰렛 유지를 위해 최소 2개의 벌칙이 필요합니다!');
+                alert('벌칙이 2개는 남아 있어야 해요.\nAt least 2 missions must remain.');
                 return;
             }
             const idx = this.currentMissionRouletteOptions.indexOf(this.lastRouletteWinner);
@@ -7813,40 +7917,68 @@ const app = {
         wrapper.classList.add('idle-anim');
         overlay.classList.remove('show');
         clearTimeout(this.crocOverlayTimeout);
-        
-        const count = this.crocToothPositions.length; // 20 teeth
+
+        const count = this.CROC_TEETH;
         this.crocBombIndexes.clear();
         while (this.crocBombIndexes.size < this.crocBombCount) {
             this.crocBombIndexes.add(Math.floor(Math.random() * count));
         }
-        
-        this.crocToothPositions.forEach((pos, i) => {
-            const tooth = document.createElement('div');
-            tooth.className = 'croc-tooth';
-            tooth.style.left = pos.x + '%';
-            tooth.style.top = pos.y + '%';
-            tooth.onclick = () => this.pressCrocTooth(tooth, i);
+
+        const NS = 'http://www.w3.org/2000/svg';
+        const make = (name, attrs) => {
+            const el = document.createElementNS(NS, name);
+            Object.keys(attrs).forEach((k) => el.setAttribute(k, attrs[k]));
+            return el;
+        };
+        const total = this.crocRailPoint(0).total;
+        for (let i = 0; i < count; i++) {
+            // 반 칸 밀어서 놓으면 좌우가 똑같이 나뉜다.
+            const p = this.crocRailPoint(((i + 0.5) / count) * total);
+            const deg = Math.atan2(p.ny, p.nx) * 180 / Math.PI - 90;
+            const tooth = make('g', {
+                class: 'croc-tooth',
+                transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${deg.toFixed(1)})`,
+                role: 'button',
+                tabindex: '0',
+                'aria-label': `이빨 ${i + 1} · Tooth ${i + 1}`,
+            });
+            // 뿌리가 (0,0), 끝이 +y(입 안쪽)를 향한다.
+            tooth.appendChild(make('ellipse', { class: 'croc-tooth-socket', cx: 0, cy: 2, rx: 19, ry: 10 }));
+            const body = make('g', { class: 'croc-tooth-body' });
+            body.appendChild(make('path', {
+                class: 'croc-tooth-shape',
+                d: 'M-21 -8C-21 -17 21 -17 21 -8C21 14 10 44 0 46C-10 44 -21 14 -21 -8Z',
+            }));
+            tooth.appendChild(body);
+            tooth.appendChild(make('circle', { class: 'croc-tooth-hit', cx: 0, cy: 12, r: 27 }));
+            const press = () => this.pressCrocTooth(tooth, i);
+            tooth.addEventListener('click', press);
+            tooth.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(); }
+            });
             grid.appendChild(tooth);
-        });
+        }
     },
 
     pressCrocTooth(tooth, idx) {
         if (this.crocIsOver || tooth.classList.contains('pressed')) return;
-        
+
         soundFX.init();
         const wrapper = document.getElementById('croc-wrapper');
-        
+        const rect = tooth.querySelector('.croc-tooth-shape').getBoundingClientRect();
+        const fxX = rect.left + rect.width / 2;
+        const fxY = rect.top + rect.height / 2;
+
         if (this.crocBombIndexes.has(idx)) {
             this.crocIsOver = true;
-            tooth.classList.add('bomb', 'bomb-hell');
+            tooth.classList.add('bomb');
             wrapper.classList.remove('idle-anim');
             wrapper.classList.add('biting');
             soundFX.playChomp();
             soundFX.playBigBoom();
             haptics.loser();
 
-            const rect = tooth.getBoundingClientRect();
-            fxEngine.sparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 40, '#ff0055');
+            fxEngine.sparks(fxX, fxY, 40, '#ff0055');
 
             const screen = document.getElementById('screen-crocodile');
             screen.classList.remove('shake');
@@ -7857,14 +7989,14 @@ const app = {
             this.crocOverlayTimeout = setTimeout(() => {
                 overlay.classList.add('show');
                 soundFX.playFail();
-            }, 280);
+            }, 420);
         } else {
-            tooth.classList.add('pressed', 'safe-pop');
+            tooth.classList.add('pressed');
+            tooth.setAttribute('aria-disabled', 'true');
             soundFX.playTick();
             soundFX.playHeartbeat();
             haptics.tick();
-            const rect = tooth.getBoundingClientRect();
-            fxEngine.sparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 8, '#00f3ff');
+            fxEngine.sparks(fxX, fxY, 8, '#00f3ff');
         }
     },
 
@@ -8237,7 +8369,7 @@ const app = {
             this.bridgeCountdownInterval = setInterval(() => {
                 left--;
                 if (left > 0) {
-                    document.getElementById('bridge-msg').innerHTML = `💘 커플 매칭 중... <span class="finger-countdown">${left}</span>`;
+                    document.getElementById('bridge-msg').innerHTML = `💘 커플 매칭 중 · Matching... <span class="finger-countdown">${left}</span>`;
                     soundFX.playTick(true);
                     haptics.tick();
                 }
@@ -8618,7 +8750,7 @@ const app = {
         const turnEl = document.getElementById('liar-cover-turn');
         const subEl = document.getElementById('liar-cover-sub');
         if (progressEl) progressEl.textContent = `${turnNum} / ${this.liarPlayerCount}`;
-        if (turnEl) turnEl.textContent = `${turnNum}번 차례`;
+        if (turnEl) turnEl.textContent = `${turnNum}번 차례 · Player ${turnNum}`;
         if (subEl) {
             subEl.innerHTML = `폰을 받으면 눌러서 확인<span class="liar-sub-en">Player ${turnNum} — Tap to reveal your card</span>`;
         }
@@ -8643,7 +8775,7 @@ const app = {
         const nextEnEl = document.getElementById('liar-next-btn-en');
 
         if (progressEl) progressEl.textContent = `${turnNum} / ${this.liarPlayerCount}`;
-        if (topicEl) topicEl.textContent = `주제 · ${this.liarCurrentTopic.icon} ${this.liarCurrentTopic.kr} · ${this.liarCurrentTopic.en}`;
+        if (topicEl) topicEl.textContent = `주제 · Topic ${this.liarCurrentTopic.icon} ${this.liarCurrentTopic.kr} · ${this.liarCurrentTopic.en}`;
         if (cardEl) cardEl.classList.toggle('liar-is-liar', isLiar);
 
         if (isLiar) {
@@ -9061,10 +9193,10 @@ const app = {
 
         const signedStr = signed === 0
             ? '0.00초 (정확 · Exact)'
-            : `${signed > 0 ? '+' : '-'}${diff.toFixed(2)}초 (${signed > 0 ? '늦음 · Late' : '빠름 · Early'})`;
+            : `${signed > 0 ? '+' : '-'}${diff.toFixed(2)}s (${signed > 0 ? '늦음 · Late' : '빠름 · Early'})`;
 
-        if (resTargetEl) resTargetEl.textContent = `${this.tensecTarget.toFixed(2)}초`;
-        if (resTimeEl) resTimeEl.textContent = `${elapsed.toFixed(2)}초`;
+        if (resTargetEl) resTargetEl.textContent = `${this.tensecTarget.toFixed(2)}s`;
+        if (resTimeEl) resTimeEl.textContent = `${elapsed.toFixed(2)}s`;
         if (resDiffEl) resDiffEl.textContent = signedStr;
         if (turnResultEl) turnResultEl.classList.remove('tensec-hidden');
 
@@ -9127,11 +9259,11 @@ const app = {
         const last = sorted[sorted.length - 1];
         if (first && firstPlayerEl && firstDiffEl) {
             firstPlayerEl.textContent = `${first.player}번 · P${first.player}`;
-            firstDiffEl.textContent = `${first.elapsed.toFixed(2)}초 (오차 ${first.diff.toFixed(2)}초)`;
+            firstDiffEl.textContent = `${first.elapsed.toFixed(2)}s (오차 · off by ${first.diff.toFixed(2)}s)`;
         }
         if (last && lastPlayerEl && lastDiffEl) {
             lastPlayerEl.textContent = `${last.player}번 · P${last.player}`;
-            lastDiffEl.textContent = `${last.elapsed.toFixed(2)}초 (오차 ${last.diff.toFixed(2)}초)`;
+            lastDiffEl.textContent = `${last.elapsed.toFixed(2)}s (오차 · off by ${last.diff.toFixed(2)}s)`;
         }
 
         if (listEl) {
@@ -9146,19 +9278,19 @@ const app = {
 
                 const badge = document.createElement('span');
                 badge.className = 'tensec-rank-badge';
-                if (isFirst) badge.textContent = '👑 1등';
-                else if (isLast) badge.textContent = '😅 꼴찌';
-                else badge.textContent = `${idx + 1}등`;
+                if (isFirst) badge.textContent = '👑 1등 · 1st';
+                else if (isLast) badge.textContent = '😅 꼴찌 · Last';
+                else badge.textContent = `${idx + 1}등 · #${idx + 1}`;
 
                 const player = document.createElement('div');
                 player.className = 'tensec-rank-player';
-                const autoLabel = rec.autoStopped ? ' · 자동 멈춤' : '';
+                const autoLabel = rec.autoStopped ? ' · 자동 멈춤 · Auto-stop' : '';
                 player.innerHTML = `${rec.player}번${autoLabel}<span class="tensec-rank-player-en">Player ${rec.player}${isFirst ? ' · 1st' : isLast ? ' · Last' : ''}</span>`;
 
                 const metrics = document.createElement('div');
                 metrics.className = 'tensec-rank-metrics';
                 const signPrefix = rec.signed === 0 ? '±' : (rec.signed > 0 ? '+' : '-');
-                metrics.innerHTML = `<span class="tensec-rank-time">${rec.elapsed.toFixed(2)}초</span><span class="tensec-rank-diff">${signPrefix}${rec.diff.toFixed(2)}초</span>`;
+                metrics.innerHTML = `<span class="tensec-rank-time">${rec.elapsed.toFixed(2)}s</span><span class="tensec-rank-diff">${signPrefix}${rec.diff.toFixed(2)}s</span>`;
 
                 row.appendChild(badge);
                 row.appendChild(player);
@@ -9329,7 +9461,7 @@ const app = {
         this.foreheadTimeLeft = this.foreheadDuration;
 
         const metaEl = document.getElementById('forehead-countdown-meta');
-        if (metaEl) metaEl.textContent = `${this.foreheadGetTopicLabel()} · ${this.foreheadDuration}초`;
+        if (metaEl) metaEl.textContent = `${this.foreheadGetTopicLabel()} · ${this.foreheadDuration}s`;
 
         let count = 3;
         const numEl = document.getElementById('forehead-countdown-num');
@@ -9395,7 +9527,7 @@ const app = {
             timerEl.classList.toggle('forehead-timer-urgent', this.foreheadTimeLeft <= 10);
         }
         if (scoreEl) {
-            scoreEl.textContent = `정답 ${this.foreheadCorrectWords.length} · 패스 ${this.foreheadPassWords.length}`;
+            scoreEl.textContent = `⭕ ${this.foreheadCorrectWords.length} · ❌ ${this.foreheadPassWords.length}`;
         }
     },
 
@@ -9509,8 +9641,8 @@ const app = {
                 : "⏰ 시간 종료! · Time's Up!";
             metaEl.textContent = `${title} (${this.foreheadGetTopicLabel()})`;
         }
-        if (correctCountEl) correctCountEl.textContent = `${this.foreheadCorrectWords.length}개`;
-        if (passCountEl) passCountEl.textContent = `${this.foreheadPassWords.length}개`;
+        if (correctCountEl) correctCountEl.textContent = `${this.foreheadCorrectWords.length}`;
+        if (passCountEl) passCountEl.textContent = `${this.foreheadPassWords.length}`;
 
         this.foreheadRenderResultList(correctListEl, this.foreheadCorrectWords, false);
         this.foreheadRenderResultList(passListEl, this.foreheadPassWords, true);
@@ -9700,7 +9832,7 @@ const app = {
                 const subEl = document.getElementById('react-result-sub');
                 if (titleEl) titleEl.textContent = `⚡ ${winNum}번 승리! · Player ${winNum} Wins!`;
                 if (this.reactWinReason === 'foul') {
-                    if (msEl) msEl.textContent = '반칙승';
+                    if (msEl) msEl.textContent = '반칙승 · Win by foul';
                     if (subEl) subEl.textContent = '다른 참가자 반칙 탈락 · Win by Foul';
                 } else {
                     if (msEl) msEl.textContent = `${this.reactLastMs} ms`;
@@ -9731,7 +9863,7 @@ const app = {
             } else if (isWinner) {
                 stateEl.textContent = this.reactWinReason === 'foul'
                     ? '🏆 반칙승! · WIN BY FOUL'
-                    : `🏆 승리! · ${this.reactLastMs} ms`;
+                    : `🏆 승리! · Win! · ${this.reactLastMs} ms`;
             } else if (this.reactPhase === 'go') {
                 stateEl.textContent = '⚡ 누르세요! · TAP NOW!';
             } else if (this.reactPhase === 'waiting') {
@@ -9914,14 +10046,14 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     btn.type = 'button';
     btn.className = 'gijo-install-btn gijo-install-show';
     btn.setAttribute('aria-label', '홈 화면에 추가 · Install');
-    btn.textContent = '📲 설치';
+    btn.innerHTML = '📲 <span style="display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.15"><span>설치</span><span style="font-size:0.62rem;opacity:0.8">Install</span></span>';
     home.appendChild(btn);
 
     var ua = navigator.userAgent || '';
     var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var steps = isIOS
-        ? '<li>사파리 아래쪽 <b>공유</b> 단추(네모에서 화살표가 올라가는 모양)를 누릅니다.</li><li><b>홈 화면에 추가</b>를 누릅니다.</li><li>오른쪽 위 <b>추가</b>를 누릅니다.</li>'
-        : '<li>브라우저 오른쪽 위 <b>메뉴(⋮)</b>를 누릅니다.</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.</li><li><b>설치</b>를 누릅니다.</li>';
+        ? '<li>사파리 아래쪽 <b>공유</b> 단추(네모에서 화살표가 올라가는 모양)를 누릅니다.<br>Tap <b>Share</b> at the bottom of Safari.</li><li><b>홈 화면에 추가</b>를 누릅니다.<br>Tap <b>Add to Home Screen</b>.</li><li>오른쪽 위 <b>추가</b>를 누릅니다.<br>Tap <b>Add</b> at the top right.</li>'
+        : '<li>브라우저 오른쪽 위 <b>메뉴(⋮)</b>를 누릅니다.<br>Open the browser <b>menu (⋮)</b>.</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.<br>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li><b>설치</b>를 누릅니다.<br>Tap <b>Install</b>.</li>';
     var sheet = document.createElement('div');
     sheet.className = 'gijo-install-sheet';
     sheet.setAttribute('role', 'dialog');
@@ -9932,8 +10064,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         '<div class="gijo-install-title">GIJO Drink 홈 화면에 추가</div>' +
         '<div class="gijo-install-sub">Add to Home Screen</div></div></div>' +
         '<ol class="gijo-install-steps">' + steps + '</ol>' +
-        '<div class="gijo-install-note">한 번 추가해 두면 홈 화면 아이콘으로 열리고, 인터넷이 없어도 실행됩니다.' +
-        (isIOS ? ' 아이폰에서는 사파리로 열어야 추가할 수 있습니다.' : '') + '</div>' +
+        '<div class="gijo-install-note">한 번 추가해 두면 홈 화면 아이콘으로 열리고, 인터넷이 없어도 실행됩니다.<br>Once added, it opens from your home screen and works offline.' +
+        (isIOS ? '<br>아이폰에서는 사파리로 열어야 추가할 수 있습니다. · On iPhone, open this page in Safari.' : '') + '</div>' +
         '<button type="button" class="gijo-install-close">닫기 · Close</button></div>';
     document.body.appendChild(sheet);
     var closeSheet = function () { sheet.classList.remove('gijo-install-show'); };
